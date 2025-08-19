@@ -1,0 +1,51 @@
+import React, { useRef, useEffect } from "react";
+
+export default function BronzeCertificate({ playerName }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext("2d");
+
+    const img = new Image();
+    img.src = "/certificates/third.png"; // صورة شهادة البرونزي
+    img.onload = () => {
+      // نضبط حجم الكانفس على حجم الصورة
+      canvas.width = img.width;
+      canvas.height = img.height;
+
+      // نرسم الصورة
+      ctx.drawImage(img, 0, 0);
+
+      // نضيف اسم اللاعب (Bold + أسود)
+      ctx.font = "bold 36px Arial";
+      ctx.fillStyle = "black";
+
+      // الإحداثيات دي لازم تتظبط حسب مكان المستطيل الأحمر
+      const x = 220; // يمين/شمال
+      const y = 600; // فوق/تحت
+      ctx.fillText(playerName, x, y);
+    };
+  }, [playerName]);
+
+  // زرار تحميل
+  const downloadCertificate = () => {
+    const canvas = canvasRef.current;
+    const link = document.createElement("a");
+    link.download = "bronze-certificate.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
+  return (
+    <div className="text-center">
+      <canvas ref={canvasRef}></canvas>
+      <button
+        onClick={downloadCertificate}
+        className="mt-4 bg-green-600 text-white px-4 py-2 rounded-lg"
+      >
+        ⬇️ تحميل الشهادة
+      </button>
+    </div>
+  );
+}
